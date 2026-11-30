@@ -1,0 +1,16 @@
+# ────────────────────────────────────────────────
+#  TrackFlow  —  .dockerignore  (Interfaces /uis/)
+# ────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+.next/
+.next-trace/
+out/
+.env
+.env.*
+*.log
+README.md
+__pycache__/
+*.pyc
+.git
+.gitignore

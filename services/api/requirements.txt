@@ -1,0 +1,13 @@
+# TrackFlow API — Dependencias
+# Generado desde services/api/pyproject.toml
+# Para regenerar: cd services/api && uv export --format requirements.txt --no-dev -o requirements.txt
+# NOTA: libpass[bcrypt] no provee realmente bcrypt; se añade explícitamente.
+bcrypt>=4.0,<5
+email-validator>=2.2,<3
+fastapi[standard]>=0.110,<1.0
+libpass[bcrypt]>=1.9.4
+python-dotenv>=1.0,<2
+python-jose[cryptography]>=3.5.0
+python-multipart>=0.0.9
+tinydb>=4.8,<5
+uvicorn[standard]>=0.27,<1.0
