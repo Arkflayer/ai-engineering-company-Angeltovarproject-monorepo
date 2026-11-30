@@ -3,7 +3,7 @@
 -- ============================================================
 -- Analista: Angel Tovar
 -- Fecha: 2026-11-28
--- Base de datos: edutrack.db (SQLite)
+-- Motor: PostgreSQL (Supabase SQL Editor)
 -- Tabla objetivo: enrollments
 -- ============================================================
 
@@ -142,5 +142,5 @@ SELECT category,
                  THEN 1 ELSE 0 END)          AS en_riesgo
 FROM enrollments
 GROUP BY category
-ORDER BY avg_completion ASC
+ORDER BY avg_completion ASC;
 LIMIT 1;
