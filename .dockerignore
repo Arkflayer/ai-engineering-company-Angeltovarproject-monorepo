@@ -1,0 +1,71 @@
+# ──────────────────────────────────────────────
+#  TrackFlow  —  .dockerignore global
+#  Excluye lo que no necesita el build
+# ──────────────────────────────────────────────
+
+# Git / IDE
+.git
+.gitignore
+.gitattributes
+.github
+.vscode
+.idea
+*.code-workspace
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Node / Python
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Entornos
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Docker (solo excluimos imágenes/tar pre-construidos, no los Dockerfiles)
+docker/*.tar
+docker/*.tar.gz
+
+# Documentación / no-código
+docs/
+memory-bank/
+coverage/
+README*
+CONTEXT*
+AGENTS*
+skills/
+workflows/
+scripts/
+mcps/
+internal/
+company-choice.md
+
+# Data de desarrollo
+data/
+*.csv
+*.sqlite
+
+# Archivos del monorepo que no se copian al build
+edutrack.sql
+queries.sql
+analysis_report.md
+auditoria-edutrack.md
