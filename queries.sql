@@ -142,5 +142,5 @@ SELECT category,
                  THEN 1 ELSE 0 END)          AS en_riesgo
 FROM enrollments
 GROUP BY category
-ORDER BY avg_completion ASC;
+ORDER BY avg_completion ASC
 LIMIT 1;
