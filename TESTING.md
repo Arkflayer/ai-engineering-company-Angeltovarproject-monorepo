@@ -2,18 +2,54 @@
 
 ## Cómo ejecutar las pruebas
 
-### Backend (FastAPI / pytest)
+### Preparación inicial
+
+Desde la raíz del repositorio:
+
+```bash
+uv sync --locked --project services/api
+```
+
+Para ejecutar la API localmente, crea el archivo de entorno privado:
+
+```bash
+cp services/api/.env.example services/api/.env
+```
+
+Después reemplaza `TRACKFLOW_JWT_SECRET` y `TRACKFLOW_RESET_TOKEN_SECRET` por valores aleatorios independientes. Puedes generar cada uno con:
+
+```bash
+openssl rand -hex 32
+```
+
+No uses los placeholders de `.env.example` ni los secretos de prueba como claves reales. `services/api/.env` está excluido de Git.
+
+Las suites backend ya configuran sus propias variables temporales: no necesitan que exista `services/api/.env` para ejecutarse.
+
+### Backend (FastAPI / unittest)
+
+Estos son los comandos usados por el workflow de CI:
+
+```bash
+# Desde la raíz del monorepo
+uv run --locked --project services/api python -m unittest discover -s services/api/tests -v
+uv run --locked --project services/api python -m unittest discover -s scripts/tests -v
+python -m compileall -q services/api/app scripts skills/data-analysis/scripts
+```
+
+Para ejecutar módulos específicos con unittest:
+
+```bash
+uv run --locked --project services/api python -m unittest discover -s services/api/tests -p 'test_auth.py' -v
+uv run --locked --project services/api python -m unittest discover -s services/api/tests -p 'test_security.py' -v
+```
+
+También puede usarse pytest, si ya está disponible en el entorno de desarrollo:
 
 ```bash
 cd services/api
-
-# Ejecutar todas las pruebas
 uv run pytest tests/
-
-# Con cobertura (requiere pytest-cov)
 uv run pytest tests/ --cov=app --cov-report=term-missing
-
-# Módulo específico
 uv run pytest tests/test_auth.py -v
 uv run pytest tests/test_security.py -v
 ```
