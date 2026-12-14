@@ -145,8 +145,11 @@ def update_incident_status(
         raise HTTPException(status_code=400, detail="Este endpoint solo permite actualizar el estado.")
     try:
         incident = store.update(incident_id, payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="La transición solicitada no es válida.",
+        )
     if incident is None:
         raise HTTPException(status_code=404, detail="Incidencia no encontrada.")
     return incident
@@ -175,8 +178,11 @@ def update_incident(
     """Update an incident (status, description, tracking, carrier, score)."""
     try:
         incident = store.update(incident_id, payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Los datos enviados no permiten actualizar la incidencia.",
+        )
     if incident is None:
         raise HTTPException(status_code=404, detail="Incidencia no encontrada.")
     return incident

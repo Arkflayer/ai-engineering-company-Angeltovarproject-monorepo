@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { startTransition, useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/api";
 import type { Incident, IncidentStatus, IncidentUpdate } from "@/lib/types";
@@ -58,11 +58,13 @@ export default function IncidentDetail({ incident, onUpdated, onDeleted, onBack 
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    setStatus(incident.status);
-    setDescription(incident.description || "");
-    setTrackingNumber(incident.tracking_number || "");
-    setCarrier(incident.carrier || "");
-    setScore(incident.satisfaction_score);
+    startTransition(() => {
+      setStatus(incident.status);
+      setDescription(incident.description || "");
+      setTrackingNumber(incident.tracking_number || "");
+      setCarrier(incident.carrier || "");
+      setScore(incident.satisfaction_score);
+    });
   }, [incident]);
 
   const handleUpdate = useCallback(async () => {

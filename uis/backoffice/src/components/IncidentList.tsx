@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { startTransition, useEffectEvent, useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
-import { apiRequest, ApiError } from "@/lib/api";
+import { apiRequest } from "@/lib/api";
 import type { Incident, IncidentStatus, IncidentCategory, IncidentOrigin } from "@/lib/types";
 
 const statusLabels: Record<IncidentStatus, string> = {
@@ -68,6 +68,7 @@ export default function IncidentList({ onSelect, refreshKey }: Props) {
   const [branchFilter, setBranchFilter] = useState("");
   const [originFilter, setOriginFilter] = useState<IncidentOrigin | "">("");
   const [statusUpdating, setStatusUpdating] = useState<Record<string, boolean>>({});
+  const [statusUpdateError, setStatusUpdateError] = useState("");
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -90,13 +91,17 @@ export default function IncidentList({ onSelect, refreshKey }: Props) {
     }
   }, [token, statusFilter, categoryFilter, countryFilter, branchFilter, originFilter]);
 
-  useEffect(() => { void load(); }, [load, refreshKey]);
+  const loadEffect = useEffectEvent(() => { void load(); });
+  useEffect(() => {
+    startTransition(() => { loadEffect(); });
+  }, [refreshKey]);
 
   async function handleStatusUpdate(incident: Incident, newStatus: IncidentStatus) {
     if (!token) return;
     const prevStatus = incident.status;
     // Optimistic update
     setIncidents((prev) => prev.map((i) => (i.id === incident.id ? { ...i, status: newStatus } : i)));
+    setStatusUpdateError("");
     setStatusUpdating((prev) => ({ ...prev, [incident.id]: true }));
 
     try {
@@ -105,8 +110,8 @@ export default function IncidentList({ onSelect, refreshKey }: Props) {
         body: JSON.stringify({ status: newStatus }),
       });
     } catch {
-      // Rollback on failure
       setIncidents((prev) => prev.map((i) => (i.id === incident.id ? { ...i, status: prevStatus } : i)));
+      setStatusUpdateError("No se pudo actualizar el estado. Inténtalo de nuevo.");
     } finally {
       setStatusUpdating((prev) => ({ ...prev, [incident.id]: false }));
     }
@@ -163,6 +168,15 @@ export default function IncidentList({ onSelect, refreshKey }: Props) {
 
       {!loading && !error && incidents.length === 0 && (
         <p className="empty-state">No hay incidencias que coincidan con los filtros.</p>
+      )}
+
+      {statusUpdateError && (
+        <div className="analysis-message error" role="alert">
+          <span>{statusUpdateError}</span>
+          <button className="secondary-button" type="button" onClick={() => setStatusUpdateError("")}>
+            Entendido
+          </button>
+        </div>
       )}
 
       {incidents.length > 0 && (

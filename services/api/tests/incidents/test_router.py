@@ -148,6 +148,25 @@ class IncidentApiTests(ApiTestCase):
             headers=self.headers,
         )
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"],
+            "Los datos enviados no permiten actualizar la incidencia.",
+        )
+
+    def test_update_status_rejects_invalid_transition_safely(self):
+        created = self.client.post("/api/incidents", json={
+            "title": "Test", "description": "Desc", "category": "lost_parcel", "branch": "la_office",
+        }, headers=self.headers).json()
+        response = self.client.patch(
+            f"/api/incidents/{created['id']}/status",
+            json={"status": "resolved"},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"],
+            "La transición solicitada no es válida.",
+        )
 
     def test_update_resolved_allows_score(self):
         created = self.client.post("/api/incidents", json={

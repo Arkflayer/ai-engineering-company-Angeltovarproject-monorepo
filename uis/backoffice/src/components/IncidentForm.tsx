@@ -32,9 +32,6 @@ const origins: { value: IncidentOrigin; label: string }[] = [
   { value: "internal", label: "Interno" },
 ];
 
-const categoryMap = Object.fromEntries(categories.map((c) => [c.value, c.label]));
-const branchMap = Object.fromEntries(branches.map((b) => [b.value, b.label]));
-
 interface Props {
   onCreated?: (incident: Incident) => void;
 }

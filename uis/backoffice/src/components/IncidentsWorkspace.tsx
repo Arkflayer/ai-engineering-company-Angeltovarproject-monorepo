@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, type DragEvent } from "react";
+import { startTransition, useEffectEvent, useState, useEffect, useCallback, type DragEvent } from "react";
 import { apiBlob, apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Incident, IncidentSummary, IncidentAggSummary } from "@/lib/types";
@@ -75,7 +75,10 @@ export default function IncidentsWorkspace() {
     }
   }, [token]);
 
-  useEffect(() => { void loadSummary(); }, [loadSummary, refreshKey]);
+  const loadSummaryEffect = useEffectEvent(() => { void loadSummary(); });
+  useEffect(() => {
+    startTransition(() => { loadSummaryEffect(); });
+  }, [refreshKey]);
 
   const canAnalyze = Boolean(token && file && !busy);
   const canExport = Boolean(token && summary && !busy);

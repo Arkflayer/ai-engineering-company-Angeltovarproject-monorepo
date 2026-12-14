@@ -23,6 +23,7 @@ class SecurityTests(unittest.TestCase):
     def setUp(self):
         self.environment = patch.dict(os.environ, {
             "TRACKFLOW_JWT_SECRET": "s" * 48,
+            "TRACKFLOW_RESET_TOKEN_SECRET": "r" * 48,
             "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
         })
         self.environment.start()
@@ -74,6 +75,8 @@ class SecurityTests(unittest.TestCase):
         for values in (
             {"TRACKFLOW_JWT_SECRET": ""},
             {"TRACKFLOW_JWT_SECRET": "corta"},
+            {"TRACKFLOW_RESET_TOKEN_SECRET": ""},
+            {"TRACKFLOW_RESET_TOKEN_SECRET": "corta"},
             {"ACCESS_TOKEN_EXPIRE_MINUTES": ""},
             {"ACCESS_TOKEN_EXPIRE_MINUTES": "0"},
             {"ACCESS_TOKEN_EXPIRE_MINUTES": "no-numérico"},
@@ -105,6 +108,7 @@ class SecurityTests(unittest.TestCase):
             values[key] = value
         self.assertEqual(values["ACCESS_TOKEN_EXPIRE_MINUTES"], "30")
         self.assertIn("replace-with-", values["TRACKFLOW_JWT_SECRET"])
+        self.assertIn("replace-with-", values["TRACKFLOW_RESET_TOKEN_SECRET"])
 
     def test_default_database_is_outside_the_static_monorepo(self):
         with patch.dict(os.environ):

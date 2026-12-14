@@ -121,20 +121,35 @@ def _parse_csv_rows() -> tuple[list[dict], Counter]:
     return payloads, skip_reasons
 
 
-def main() -> None:
+def main() -> int:
     """Validate, seed, and report."""
-    payloads, skip_reasons = _parse_csv_rows()
+    try:
+        payloads, skip_reasons = _parse_csv_rows()
+    except FileNotFoundError:
+        print("No se encontró el fichero CSV de incidencias.", file=sys.stderr)
+        return 1
+    except (csv.Error, UnicodeDecodeError):
+        print("No se pudo leer el fichero CSV. Comprueba su formato y codificación.", file=sys.stderr)
+        return 1
+    except (OSError, ValueError):
+        print("No se pudo procesar el fichero CSV.", file=sys.stderr)
+        return 1
 
     if not payloads and not skip_reasons:
         print("No se encontraron datos en el CSV.")
-        return
+        return 0
 
     # ── Persist ─────────────────────────────────────────────────────────
-    store = IncidentStore(_get_db_path())
+    store: IncidentStore | None = None
     try:
+        store = IncidentStore(_get_db_path())
         inserted = store.seed(payloads)
+    except (OSError, RuntimeError, ValueError):
+        print("No se pudieron guardar las incidencias en la base de datos.", file=sys.stderr)
+        return 1
     finally:
-        store.close()
+        if store is not None:
+            store.close()
 
     total_processed = len(payloads) + sum(skip_reasons.values())
 
@@ -156,7 +171,13 @@ def main() -> None:
                 print(f"  ├─ {label:<34} {count}")
 
     print()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        exit_code = main()
+    except Exception:
+        print("No se pudo completar el sembrado de incidencias.", file=sys.stderr)
+        exit_code = 1
+    raise SystemExit(exit_code)
