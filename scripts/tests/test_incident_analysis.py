@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "api")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from app.domains.incidents.analysis import analyze_csv, write_results_csv
 from analyze import main as cli_main
+from seed_incidents import main as seed_main
 
 AUDIT_SCRIPT = Path(__file__).resolve().parents[2] / ".github" / "scripts"
 sys.path.insert(0, str(AUDIT_SCRIPT))
@@ -22,6 +23,20 @@ VALID = "TRF-000001,2026-01-01,US,B2C,TRACK12345,UPS,LOST_PARCEL,Parcel is missi
 
 
 class IncidentAnalysisTests(unittest.TestCase):
+    def test_seed_missing_csv_returns_one_with_safe_stderr(self):
+        errors = io.StringIO()
+        with patch("seed_incidents._parse_csv_rows", side_effect=FileNotFoundError("secret path")), contextlib.redirect_stderr(errors):
+            self.assertEqual(seed_main(), 1)
+        self.assertIn("No se encontró el fichero CSV", errors.getvalue())
+        self.assertNotIn("secret path", errors.getvalue())
+
+    def test_seed_persistence_failure_returns_one_with_safe_stderr(self):
+        errors = io.StringIO()
+        with patch("seed_incidents._parse_csv_rows", return_value=([{"id": "TRF-000001"}], {})), patch("seed_incidents.IncidentStore", side_effect=RuntimeError("secret database details")), contextlib.redirect_stderr(errors):
+            self.assertEqual(seed_main(), 1)
+        self.assertIn("No se pudieron guardar las incidencias", errors.getvalue())
+        self.assertNotIn("secret database details", errors.getvalue())
+
     def test_audit_detects_multiline_silent_except(self):
         findings = findings_from_lines([
             ("sample.py", 10, "except Exception:"),
